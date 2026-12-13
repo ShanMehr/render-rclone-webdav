@@ -13,10 +13,19 @@ umask 077
 mkdir -p "$CACHE_DIR"
 
 # Restore the Google Drive configuration.
-printf '%s' "$RCLONE_CONFIG_B64" | base64 -d >"$CONFIG_FILE"
+if ! printf '%s' "$RCLONE_CONFIG_B64" | base64 -d >"$CONFIG_FILE"; then
+  echo "ERROR: RCLONE_CONFIG_B64 is not valid base64"
+  exit 1
+fi
+
+# Validate the decoded config without echoing malformed lines, which may contain credentials.
+if ! REMOTES=$(rclone listremotes --config "$CONFIG_FILE" 2>/dev/null); then
+  echo "ERROR: RCLONE_CONFIG_B64 decoded, but it is not a valid rclone config. Encode the complete rclone.conf file."
+  exit 1
+fi
 
 # Verify that the expected remote exists.
-if ! rclone listremotes --config "$CONFIG_FILE" | grep -qx 'gdrive:'; then
+if ! printf '%s\n' "$REMOTES" | grep -qx 'gdrive:'; then
   echo "ERROR: Google Drive remote 'gdrive:' not found in rclone.conf"
   exit 1
 fi

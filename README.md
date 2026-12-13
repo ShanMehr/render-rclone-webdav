@@ -26,6 +26,8 @@ Build and run the container with these environment variables:
 
 Keep the rclone config and WebDAV credentials private. Set them as hosting-platform secrets rather than committing them to this repository. The config must contain a `[gdrive]` remote, and that remote must already have working Google Drive authorization.
 
+For `RCLONE_CONFIG_B64`, encode the **entire** rclone config file, then paste only the encoded output into the environment variable. On Linux, use `base64 -w 0 /path/to/rclone.conf`. On macOS, use `base64 < /path/to/rclone.conf | tr -d '\n'`. Do not encode only a token or add a `RCLONE_CONFIG_B64=` prefix to the value. The decoded file must include a `[gdrive]` section with the complete remote settings.
+
 ## Connect Zotero
 
 Deploy the container and use its HTTPS URL in Zotero's **Settings → Sync → File Syncing** section:
