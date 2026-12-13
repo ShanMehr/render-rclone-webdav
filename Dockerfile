@@ -1,4 +1,4 @@
-ROM rclone/rclone:latest
+FROM rclone/rclone:latest
 
 WORKDIR /app
 
